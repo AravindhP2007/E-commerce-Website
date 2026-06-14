@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Mobile Repair Parts Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .admin-badge {
+            background: #d32f2f;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar" style="background:#b71c1c;">
+    <div class="container">
+        <div class="contact-info">
+            <span><i class="fas fa-shield-alt"></i> Admin Panel</span>
+        </div>
+        <div class="auth-links">
+            <a href="../index.html"><i class="fas fa-home"></i> Home</a>
+        </div>
+    </div>
+</div>
+
+<header>
+    <div class="container">
+        <a href="../index.html" class="logo">Mobile<span>Fix</span> <span style="font-size:14px;color:#d32f2f;">Admin</span></a>
+        <nav>
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../products.html">Products</a></li>
+                <li><a href="../contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<section class="login-section">
+    <div class="auth-box">
+        <div style="text-align:center;">
+            <span class="admin-badge"><i class="fas fa-shield-alt"></i> ADMIN</span>
+        </div>
+        <h2>Admin Login</h2>
+        <p class="subtitle">Authorized personnel only</p>
+        <form class="admin-login-form" action="../php/admin_login.php" method="POST">
+            <div class="form-group">
+                <label for="email">Admin Email</label>
+                <input type="email" id="email" name="email" placeholder="admin@mobilerepair.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter admin password" required>
+            </div>
+            <button type="submit" class="btn btn-danger"><i class="fas fa-shield-alt"></i> Login as Admin</button>
+        </form>
+        <p class="switch-link"><a href="../user_login.html">User Login</a></p>
+    </div>
+</section>
+
+<footer>
+    <p>&copy; 2026 MobileFix - Mobile Repair Parts Store. All rights reserved.</p>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="../js/script.js"></script>
+<script>
+$(document).ready(function () {
+    $('.admin-login-form').on('submit', function (e) {
+        e.preventDefault();
+        var $form = $(this);
+        $.ajax({
+            url: $form.attr('action'),
+            type: 'POST',
+            data: $form.serialize(),
+            dataType: 'json',
+            success: function (res) {
+                if (res.status === 'success') {
+                    window.location.href = 'dashboard.html';
+                } else {
+                    var html = '<div class="alert alert-error" style="margin-bottom:15px;">' + res.message + '</div>';
+                    $form.prepend(html);
+                    setTimeout(function () { $('.alert-error').fadeOut(function(){$(this).remove();}); }, 3000);
+                }
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>

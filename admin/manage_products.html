@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .admin-layout { display: flex; min-height: calc(100vh - 200px); }
+        .admin-sidebar { width: 220px; background: #1a237e; color: #fff; padding: 20px 0; }
+        .admin-sidebar a { display: block; padding: 12px 20px; color: #c5cae9; transition: all 0.3s; }
+        .admin-sidebar a:hover, .admin-sidebar a.active { background: #283593; color: #fff; }
+        .admin-main { flex: 1; padding: 30px; background: #f4f6f9; }
+        .admin-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 15px rgba(0,0,0,0.08); }
+        .admin-table th { background: #1a237e; color: #fff; padding: 12px 15px; text-align: left; }
+        .admin-table td { padding: 12px 15px; border-bottom: 1px solid #eee; }
+        .admin-toolbar { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
+        .admin-toolbar input, .admin-toolbar select { padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 5px; }
+        .admin-toolbar input:focus, .admin-toolbar select:focus { border-color: #1a237e; outline: none; }
+        @media (max-width:768px) { .admin-layout { flex-direction: column; } .admin-sidebar { width: 100%; } }
+    </style>
+</head>
+<body>
+
+<div class="top-bar" style="background:#b71c1c;">
+    <div class="container">
+        <div class="contact-info"><span><i class="fas fa-shield-alt"></i> Admin Panel</span></div>
+        <div class="auth-links">
+            <a href="../index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="../php/logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</div>
+
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="manage_orders.html"><i class="fas fa-truck"></i> Orders</a>
+        <a href="manage_products.html" class="active"><i class="fas fa-boxes"></i> Products</a>
+        <a href="manage_contacts.html"><i class="fas fa-envelope"></i> Contacts</a>
+        <a href="../php/logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="admin-main">
+        <h2 style="color:#1a237e;margin-bottom:10px;">Manage Products</h2>
+        <div class="admin-toolbar">
+            <input type="text" id="product-search" placeholder="Search products..." style="flex:1;">
+            <select id="category-filter">
+                <option value="all">All Categories</option>
+            </select>
+            <button class="btn btn-primary" onclick="location.reload()"><i class="fas fa-sync"></i> Refresh</button>
+        </div>
+        <table class="admin-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th></tr></thead>
+            <tbody id="product-list"></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(document).ready(function () {
+    function loadProducts(filter) {
+        $.ajax({
+            url: '../php/get_products.php',
+            type: 'GET',
+            dataType: 'json',
+            success: function (res) {
+                if (res.status === 'success') {
+                    var html = '';
+                    var cats = {};
+                    res.products.forEach(function (p) {
+                        cats[p.category] = true;
+                        if (filter && filter !== 'all' && p.category !== filter) return;
+                        if ($('#product-search').val()) {
+                            var q = $('#product-search').val().toLowerCase();
+                            if (!p.name.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) return;
+                        }
+                        html += '<tr><td>' + p.id + '</td><td>' + p.name + '</td><td>' + p.category + '</td><td>&#x20B9; ' + parseFloat(p.price).toLocaleString('en-IN') + '</td></tr>';
+                    });
+                    $('#product-list').html(html || '<tr><td colspan="4" style="text-align:center;padding:20px;color:#888;">No products found</td></tr>');
+
+                    var catHtml = '<option value="all">All Categories</option>';
+                    Object.keys(cats).sort().forEach(function (c) {
+                        catHtml += '<option value="' + c + '">' + c + '</option>';
+                    });
+                    $('#category-filter').html(catHtml);
+                }
+            }
+        });
+    }
+
+    loadProducts();
+
+    $('#category-filter').on('change', function () { loadProducts($(this).val()); });
+    $('#product-search').on('keyup', function () { loadProducts($('#category-filter').val()); });
+});
+</script>
+</body>
+</html>

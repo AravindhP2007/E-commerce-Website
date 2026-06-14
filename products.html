@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Mobile Repair Parts Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="container">
+        <div class="contact-info">
+            <span><i class="fas fa-phone"></i> +91 98765 43210</span>
+            <span><i class="fas fa-envelope"></i> info@mobilerepair.com</span>
+        </div>
+        <div class="auth-links">
+            <a href="user_login.html"><i class="fas fa-sign-in-alt"></i> Login</a>
+            <a href="user_signup.html"><i class="fas fa-user-plus"></i> Sign Up</a>
+            <a href="admin/login.html"><i class="fas fa-shield-alt"></i> Admin</a>
+        </div>
+    </div>
+</div>
+
+<header>
+    <div class="container">
+        <a href="index.html" class="logo">Mobile<span>Fix</span></a>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html" class="active">Products</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="orders.html">Orders</a></li>
+                <li>
+                    <a href="cart.html" class="cart-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="badge">0</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<section>
+    <div class="container">
+        <h2 class="section-title">All <span>Products</span></h2>
+
+        <div class="categories" id="category-filters">
+            <button class="category-btn active" data-category="all">All</button>
+        </div>
+
+        <div class="products-grid" id="all-products">
+            <div style="text-align:center;grid-column:1/-1;padding:40px;color:#888;">
+                <i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading products...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>&copy; 2026 MobileFix - Mobile Repair Parts Store. All rights reserved.</p>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="js/script.js"></script>
+<script>
+$(document).ready(function () {
+    $.ajax({
+        url: 'php/get_products.php',
+        type: 'GET',
+        dataType: 'json',
+        success: function (res) {
+            if (res.status === 'success') {
+                var html = '';
+                var cats = {};
+                res.products.forEach(function (p) {
+                    cats[p.category] = true;
+                    html += '<div class="product-card" data-category="' + p.category + '">';
+                    html += '<div class="img-wrap">';
+                    html += '<img src="images/' + p.image + '" alt="' + p.name + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="placeholder-img" style="display:none"><i class="fas fa-microchip"></i></span>';
+                    html += '</div>';
+                    html += '<div class="info">';
+                    html += '<h3>' + p.name + '</h3>';
+                    html += '<span class="category-tag">' + p.category + '</span>';
+                    html += '<div class="price">&#x20B9; ' + parseFloat(p.price).toLocaleString('en-IN') + '</div>';
+                    html += '<button class="add-to-cart" data-id="' + p.id + '"><i class="fas fa-cart-plus"></i> Add to Cart</button>';
+                    html += '</div></div>';
+                });
+
+                var catHtml = '<button class="category-btn active" data-category="all">All</button>';
+                Object.keys(cats).sort().forEach(function (c) {
+                    catHtml += '<button class="category-btn" data-category="' + c + '">' + c + '</button>';
+                });
+                $('#category-filters').html(catHtml);
+                $('#all-products').html(html);
+            }
+        },
+        error: function () {
+            $('#all-products').html('<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#888;"><i class="fas fa-exclamation-triangle" style="font-size:48px;display:block;margin-bottom:15px;color:#ff6f00;"></i><p style="font-size:18px;margin-bottom:10px;">Could not load products.</p><p>Make sure PHP is running on a server (upload to InfinityFree).</p></div>');
+        }
+    });
+});
+</script>
+</body>
+</html>

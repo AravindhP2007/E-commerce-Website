@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Queries - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .admin-layout { display: flex; min-height: calc(100vh - 200px); }
+        .admin-sidebar { width: 220px; background: #1a237e; color: #fff; padding: 20px 0; }
+        .admin-sidebar a { display: block; padding: 12px 20px; color: #c5cae9; transition: all 0.3s; }
+        .admin-sidebar a:hover, .admin-sidebar a.active { background: #283593; color: #fff; }
+        .admin-main { flex: 1; padding: 30px; background: #f4f6f9; }
+        .admin-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 15px rgba(0,0,0,0.08); }
+        .admin-table th { background: #1a237e; color: #fff; padding: 12px 15px; text-align: left; }
+        .admin-table td { padding: 12px 15px; border-bottom: 1px solid #eee; }
+        @media (max-width:768px) { .admin-layout { flex-direction: column; } .admin-sidebar { width: 100%; } }
+    </style>
+</head>
+<body>
+
+<div class="top-bar" style="background:#b71c1c;">
+    <div class="container">
+        <div class="contact-info"><span><i class="fas fa-shield-alt"></i> Admin Panel</span></div>
+        <div class="auth-links">
+            <a href="../index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="../php/logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</div>
+
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="manage_orders.html"><i class="fas fa-truck"></i> Orders</a>
+        <a href="manage_products.html"><i class="fas fa-boxes"></i> Products</a>
+        <a href="manage_contacts.html" class="active"><i class="fas fa-envelope"></i> Contacts</a>
+        <a href="../php/logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="admin-main">
+        <h2 style="color:#1a237e;margin-bottom:20px;">Contact Queries</h2>
+        <table class="admin-table">
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Location</th><th>Date</th></tr></thead>
+            <tbody id="contact-list">
+                <tr><td colspan="5" style="text-align:center;padding:20px;color:#888;">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(document).ready(function () {
+    $.ajax({
+        url: '../php/get_contacts.php',
+        type: 'GET',
+        dataType: 'json',
+        success: function (res) {
+            if (res.status === 'success' && res.contacts.length > 0) {
+                var html = '';
+                res.contacts.forEach(function (c, i) {
+                    html += '<tr>';
+                    html += '<td>' + (i + 1) + '</td>';
+                    html += '<td>' + c.name + '</td>';
+                    html += '<td>' + c.phone + '</td>';
+                    html += '<td>' + c.location + '</td>';
+                    html += '<td>' + c.created_at + '</td>';
+                    html += '</tr>';
+                });
+                $('#contact-list').html(html);
+            } else {
+                $('#contact-list').html('<tr><td colspan="5" style="text-align:center;padding:20px;color:#888;">No contact queries yet.</td></tr>');
+            }
+        }
+    });
+});
+</script>
+</body>
+</html>
